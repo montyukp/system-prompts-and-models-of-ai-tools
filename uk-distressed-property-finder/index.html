@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distressed Property Finder</title>
+<meta name="claude:search" content="A working toolkit for finding distressed UK property companies on Companies House. Build a pre-filled advanced search link by city, SIC code and insolvency status, track shortlisted companies through a pipeline, copy outreach letters for liquidators and directors, and tick through a due diligence checklist. Styled like a UK government register with a reality-check panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: left rail of tabs on wide screens, stacked tab strip on phones; one working panel at a time */
+  --bg:#f2f4f3; --surface:#ffffff; --ink:#13232b; --muted:#53636b; --line:#d3dbd8;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --warn:#a85d00; --warn-bg:#fff3de; --bad:#a8231b; --good:#1d6b34;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1f; --surface:#17262d; --ink:#e6eeeb; --muted:#9db0b6; --line:#2b3f47;
+  --accent:#4cc2a8; --accent-ink:#06211b; --warn:#f0b457; --warn-bg:#2d2412; --bad:#ff8f86; --good:#7fd896; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1f; --surface:#17262d; --ink:#e6eeeb; --muted:#9db0b6; --line:#2b3f47;
+  --accent:#4cc2a8; --accent-ink:#06211b; --warn:#f0b457; --warn-bg:#2d2412; --bad:#ff8f86; --good:#7fd896; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:20px}
+h1{font:600 28px/1.15 var(--display);margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;border-bottom:1px solid var(--line)}
+nav button{font:500 14px var(--body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 20px/1.2 var(--display);margin:0 0 12px}
+h3{font:600 13px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+input[type=text],select,textarea{width:100%;font:400 15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px}
+textarea{min-height:240px;font-family:var(--body);line-height:1.5;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-weight:400;margin:0}
+.chk input{margin-top:5px;accent-color:var(--accent)}
+.chk small{display:block;color:var(--muted)}
+.btn{display:inline-block;font:500 15px var(--body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;padding:10px 16px;cursor:pointer;text-decoration:none}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.url{font:400 12px/1.5 var(--mono);word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:12px;color:var(--muted)}
+ol.steps{padding-left:20px;margin:0}ol.steps li{margin:6px 0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:12px 14px;border-radius:0 4px 4px 0;margin-top:16px;font-size:14px}
+.note b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.hot{color:var(--bad)}.warm{color:var(--warn)}.cold{color:var(--muted)}.done{color:var(--good)}
+.mini{font-size:13px;padding:5px 9px}
+.links a{margin-right:10px;font-size:13px;color:var(--accent)}
+.empty{color:var(--muted);padding:16px 0}
+.prog{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 12px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:4px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Distressed Property Finder</h1>
+  <p>Companies House workflow for UK property companies in trouble</p>
+</header>
+
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="search">1 Search</button>
+  <button role="tab" aria-selected="false" data-tab="pipeline">2 Pipeline</button>
+  <button role="tab" aria-selected="false" data-tab="outreach">3 Outreach</button>
+  <button role="tab" aria-selected="false" data-tab="diligence">4 Due diligence</button>
+  <button role="tab" aria-selected="false" data-tab="reality">Reality check</button>
+</nav>
+
+<!-- SEARCH -->
+<section class="panel on" id="p-search">
+  <div class="grid">
+    <div class="card">
+      <h2>Build the search</h2>
+      <label for="city">Registered office contains</label>
+      <input type="text" id="city" value="Manchester" autocomplete="off">
+      <h3>Nature of business (SIC code)</h3>
+      <label class="chk"><input type="checkbox" class="sic" value="68100" checked><span><b class="mono">68100</b> Buying and selling of own real estate<small>The code from the video</small></span></label>
+      <label class="chk"><input type="checkbox" class="sic" value="68209"><span><b class="mono">68209</b> Other letting of own or leased real estate<small>Landlords holding stock to rent</small></span></label>
+      <label class="chk"><input type="checkbox" class="sic" value="41100"><span><b class="mono">41100</b> Development of building projects<small>Developers who ran out of runway</small></span></label>
+      <h3>Company status</h3>
+      <label class="chk"><input type="checkbox" class="st" value="liquidation" checked><span>Liquidation</span></label>
+      <label class="chk"><input type="checkbox" class="st" value="administration" checked><span>Administration</span></label>
+      <label class="chk"><input type="checkbox" class="st" value="receivership"><span>Receivership</span></label>
+      <label class="chk"><input type="checkbox" class="st" value="voluntary-arrangement"><span>Voluntary arrangement</span></label>
+      <label class="chk"><input type="checkbox" class="st" value="insolvency-proceedings" checked><span>Insolvency proceedings</span></label>
+      <label class="chk"><input type="checkbox" class="st" value="active"><span>Active<small>Use for a second pass: open each profile and look for red "Accounts overdue"</small></span></label>
+      <div class="row">
+        <a class="btn" id="go" href="#" target="_blank" rel="noopener">Open on Companies House</a>
+        <button class="btn alt" id="copyUrl" type="button">Copy link</button>
+      </div>
+      <div class="url" id="url"></div>
+    </div>
+    <div class="card">
+      <h2>If the link does not pre-fill</h2>
+      <ol class="steps">
+        <li>Go to Companies House, choose <b>Find company information</b>, then <b>Start now</b>.</li>
+        <li>Open <b>Advanced company search</b>.</li>
+        <li>Under <b>Nature of business</b>, enter the SIC code.</li>
+        <li>Under <b>Company status</b>, tick the insolvency statuses.</li>
+        <li>Under <b>Registered office address</b>, enter your target city.</li>
+        <li>Press <b>Update results</b>.</li>
+      </ol>
+      <div class="note"><b>Overdue accounts</b> is not an advanced-search filter. Check it on each Active company's profile page. For insolvent companies, open the <b>Insolvency</b> tab to find the practitioner you would deal with.</div>
+      <h3>For every hit, record</h3>
+      <ol class="steps">
+        <li>Company number and status</li>
+        <li>Insolvency practitioner, if any</li>
+        <li>Charges (lenders)</li>
+        <li>Last accounts and confirmation statement dates</li>
+        <li>Property owned, from a Land Registry title search</li>
+      </ol>
+      <div class="row"><button class="btn alt" type="button" data-goto="pipeline">Add companies to the pipeline</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="panel" id="p-pipeline">
+  <div class="grid">
+    <div class="card">
+      <h2>Add a company</h2>
+      <label for="pName">Company name</label>
+      <input type="text" id="pName" autocomplete="off">
+      <label for="pNum">Company number</label>
+      <input type="text" id="pNum" placeholder="e.g. 12345678" autocomplete="off">
+      <label for="pStatus">Status</label>
+      <select id="pStatus">
+        <option>Liquidation</option><option>Administration</option><option>Receivership</option>
+        <option>Voluntary arrangement</option><option>Active, accounts overdue</option><option>Active</option>
+      </select>
+      <label for="pScore">Score</label>
+      <select id="pScore"><option>Hot</option><option selected>Warm</option><option>Cold</option></select>
+      <label for="pNotes">Notes (practitioner, charges, property)</label>
+      <input type="text" id="pNotes" autocomplete="off">
+      <div class="row"><button class="btn" id="add" type="button">Add to pipeline</button></div>
+    </div>
+    <div class="card">
+      <h2>Who to contact</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Status</th><th>Contact</th></tr></thead>
+        <tbody>
+          <tr><td>Liquidation</td><td>The liquidator. Directors no longer control the company.</td></tr>
+          <tr><td>Administration</td><td>The administrator</td></tr>
+          <tr><td>Receivership</td><td>The lender's receiver</td></tr>
+          <tr><td>Overdue, active</td><td>The director, by post to the registered office</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Saved in this browser only.</b> The list lives in this browser's storage. Copy it out before clearing data.</div>
+      <div class="row"><button class="btn alt" id="copyList" type="button">Copy list as text</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Pipeline</h2>
+    <div class="scroll" id="listWrap"></div>
+  </div>
+</section>
+
+<!-- OUTREACH -->
+<section class="panel" id="p-outreach">
+  <div class="grid">
+    <div class="card">
+      <h2>Letter details</h2>
+      <label for="oRoute">Writing to</label>
+      <select id="oRoute">
+        <option value="ip">Liquidator or administrator</option>
+        <option value="dir">Director (portfolio or company purchase)</option>
+      </select>
+      <label for="oCo">Company name</label>
+      <input type="text" id="oCo" value="[Company name]" autocomplete="off">
+      <label for="oNum">Company number</label>
+      <input type="text" id="oNum" value="[Number]" autocomplete="off">
+      <label for="oMe">Your name and company</label>
+      <input type="text" id="oMe" value="[Your name]" autocomplete="off">
+      <label for="oPhone">Your phone or email</label>
+      <input type="text" id="oPhone" value="[Contact details]" autocomplete="off">
+      <div class="note"><b>Post first.</b> A letter to the registered office is the safest start. Sole traders and some partnerships are individuals under UK GDPR and PECR, so check before emailing or calling.</div>
+    </div>
+    <div class="card">
+      <h2>Draft</h2>
+      <label for="oText">Edit before sending</label>
+      <textarea id="oText"></textarea>
+      <div class="row"><button class="btn" id="copyLetter" type="button">Copy letter</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- DILIGENCE -->
+<section class="panel" id="p-diligence">
+  <div class="card">
+    <h2>Due diligence checklist</h2>
+    <div class="prog"><i id="dprog"></i></div>
+    <p id="dcount" style="margin:0 0 8px;color:var(--muted);font-size:14px"></p>
+    <div id="dlist"></div>
+    <div class="row"><button class="btn alt" id="dreset" type="button">Clear ticks</button></div>
+  </div>
+</section>
+
+<!-- REALITY -->
+<section class="panel" id="p-reality">
+  <div class="grid">
+    <div class="card">
+      <h2>What the method leaves out</h2>
+      <ol class="steps">
+        <li><b>Insolvent companies are run by the practitioner.</b> A liquidator or administrator sells for the best price for creditors. Contact them, not the old director.</li>
+        <li><b>Motivated is not cheap.</b> Practitioners commission valuations and often run a sales process.</li>
+        <li><b>A lender may be in charge.</b> A registered charge means the bank has first claim on the sale proceeds.</li>
+        <li><b>You may not find property at all.</b> A SIC code says what the company says it does. Confirm ownership at Land Registry.</li>
+        <li><b>Buying shares means buying the history.</b> You take on tax, tenant, compliance and lender liabilities.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Buying the company, not the property</h2>
+      <p style="margin-top:0"><b>Why people do it.</b> Stamp duty on a share transfer is 0.5% of the price, where a property purchase pays SDLT in bands. On a portfolio the gap can be large.</p>
+      <p><b>What it needs.</b> A solicitor, a tax adviser, a share purchase agreement with warranties and indemnities, lender consent where loans have change-of-control clauses, and proof of funds.</p>
+      <p><b>Check the numbers</b> for your own case before you rely on any saving.</p>
+      <div class="note"><b>Not advice.</b> This tool organises research. It does not give legal, tax or financial advice.</div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},1800)}
+  function store(k,v){try{if(v===undefined){var r=localStorage.getItem(k);return r?JSON.parse(r):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+  function copy(text,msg){
+    function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg)}catch(e){toast("Select and copy manually")}document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast(msg)},fallback)}else fallback();
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+  /* tabs */
+  function show(tab){
+    $$("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===tab)});
+    $$(".panel").forEach(function(p){p.classList.toggle("on",p.id==="p-"+tab)});
+  }
+  $$("nav button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab)})});
+  $$("[data-goto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.goto)})});
+
+  /* search builder */
+  var BASE="https://find-and-update.company-information.service.gov.uk/advanced-search/get-results";
+  function buildUrl(){
+    var q=[],city=$("#city").value.trim();
+    if(city)q.push("registeredOfficeAddress="+encodeURIComponent(city));
+    $$(".sic:checked").forEach(function(c){q.push("sicCodes="+c.value)});
+    $$(".st:checked").forEach(function(c){q.push("companyStatus="+c.value)});
+    return BASE+(q.length?"?"+q.join("&"):"");
+  }
+  function refreshUrl(){var u=buildUrl();$("#url").textContent=u;$("#go").href=u}
+  $$("#p-search input").forEach(function(i){i.addEventListener("input",refreshUrl);i.addEventListener("change",refreshUrl)});
+  $("#copyUrl").addEventListener("click",function(){copy(buildUrl(),"Search link copied")});
+  refreshUrl();
+
+  /* pipeline */
+  var CH="https://find-and-update.company-information.service.gov.uk/company/";
+  var list=store("dpf.pipeline")||[];
+  function save(){store("dpf.pipeline",list)}
+  function scoreClass(s){return s==="Hot"?"hot":s==="Warm"?"warm":"cold"}
+  function render(){
+    var w=$("#listWrap");
+    if(!list.length){w.innerHTML='<p class="empty">No companies yet. Add the first one from your Companies House results.</p>';return}
+    var h='<table><thead><tr><th>Company</th><th>Status</th><th>Score</th><th>Notes</th><th>Actions</th></tr></thead><tbody>';
+    list.forEach(function(c,i){
+      var n=encodeURIComponent(c.num.replace(/\s/g,""));
+      var links=c.num?'<span class="links"><a href="'+CH+n+'" target="_blank" rel="noopener">Profile</a><a href="'+CH+n+'/insolvency" target="_blank" rel="noopener">Insolvency</a><a href="'+CH+n+'/charges" target="_blank" rel="noopener">Charges</a><a href="'+CH+n+'/filing-history" target="_blank" rel="noopener">Filings</a></span>':'';
+      h+='<tr><td><b>'+esc(c.name)+'</b><br><span class="mono">'+esc(c.num||"no number")+'</span><br>'+links+'</td>'+
+         '<td>'+esc(c.status)+'</td>'+
+         '<td><span class="pill '+scoreClass(c.score)+'">'+esc(c.score)+'</span></td>'+
+         '<td>'+esc(c.notes||"")+'</td>'+
+         '<td><button class="btn alt mini" data-use="'+i+'" type="button">Write letter</button> <button class="btn alt mini" data-del="'+i+'" type="button">Remove</button></td></tr>';
+    });
+    w.innerHTML=h+'</tbody></table>';
+  }
+  $("#add").addEventListener("click",function(){
+    var name=$("#pName").value.trim();
+    if(!name){toast("Enter a company name");$("#pName").focus();return}
+    list.push({name:name,num:$("#pNum").value.trim(),status:$("#pStatus").value,score:$("#pScore").value,notes:$("#pNotes").value.trim()});
+    save();render();["pName","pNum","pNotes"].forEach(function(id){$("#"+id).value=""});toast("Added");
+  });
+  $("#listWrap").addEventListener("click",function(e){
+    var d=e.target.getAttribute("data-del"),u=e.target.getAttribute("data-use");
+    if(d!==null){list.splice(+d,1);save();render()}
+    if(u!==null){var c=list[+u];
+      $("#oCo").value=c.name;$("#oNum").value=c.num||"[Number]";
+      $("#oRoute").value=/^(Liquidation|Administration|Receivership)$/.test(c.status)?"ip":"dir";
+      letter();show("outreach")}
+  });
+  $("#copyList").addEventListener("click",function(){
+    if(!list.length){toast("Nothing to copy");return}
+    copy(list.map(function(c){return [c.name,c.num,c.status,c.score,c.notes].join(" | ")}).join("\n"),"List copied");
+  });
+  render();
+
+  /* outreach */
+  function letter(){
+    var co=$("#oCo").value,num=$("#oNum").value,me=$("#oMe").value,ph=$("#oPhone").value,t;
+    if($("#oRoute").value==="ip"){
+      t="Subject: "+co+" (company number "+num+"): property assets\n\nDear Sir or Madam,\n\nI understand you act as office-holder for "+co+". I am a UK property buyer with funds available and I am interested in any property assets the company still holds.\n\nCould you tell me:\n1. Whether any properties remain unsold, and how they are being marketed.\n2. The process and timetable for offers.\n3. What information a buyer needs to provide, including proof of funds.\n\nI can move quickly, instruct a solicitor immediately and complete on terms that suit the estate. All discussions would be subject to contract.\n\nYours faithfully,\n"+me+"\n"+ph;
+    }else{
+      t="Subject: "+co+" (company number "+num+")\n\nDear Director,\n\nI am a UK property buyer. I am writing in confidence to ask whether you would consider a conversation about the sale of any property held by "+co+", or of the company itself.\n\nIf now is not the right time, I understand. If it is, I can provide proof of funds, instruct a solicitor straight away and keep the process quick and discreet. Any discussion would be subject to contract and to full due diligence.\n\nIf you would like to talk, please reach me on the details below.\n\nYours sincerely,\n"+me+"\n"+ph;
+    }
+    $("#oText").value=t;
+  }
+  ["oRoute","oCo","oNum","oMe","oPhone"].forEach(function(id){$("#"+id).addEventListener("input",letter)});
+  $("#copyLetter").addEventListener("click",function(){copy($("#oText").value,"Letter copied")});
+  letter();
+
+  /* due diligence */
+  var DD=[
+    ["Corporate","Confirm company status, number, registered office and officers on Companies House."],
+    ["Corporate","Read the insolvency tab and identify the office-holder, if any."],
+    ["Corporate","Read the filing history for petitions, strike-off notices and late filings."],
+    ["Title","Order Land Registry title registers and plans for each property."],
+    ["Title","Confirm the company is the registered proprietor of each title."],
+    ["Title","Check the charges register and the Companies House charges tab match."],
+    ["Money","Get lender redemption figures and check change-of-control clauses."],
+    ["Money","Review accounts, HMRC position, VAT and corporation tax."],
+    ["Money","Check for director loans, guarantees and unpaid contractors."],
+    ["Tenants","Collect tenancy agreements, rent schedule and arrears."],
+    ["Tenants","Verify deposit protection and prescribed information."],
+    ["Compliance","Check gas safety, EICR, EPC, smoke and CO alarms, licensing (HMO, selective)."],
+    ["Valuation","Obtain a RICS valuation or comparable evidence and a survey."],
+    ["Legal","Instruct a solicitor and a tax adviser before any offer."],
+    ["Legal","For a share purchase, agree warranties, indemnities and a share purchase agreement."]
+  ];
+  var ticks=store("dpf.dd")||{};
+  function renderDD(){
+    var h="",n=0;
+    DD.forEach(function(r,i){
+      var on=!!ticks[i];if(on)n++;
+      h+='<label class="chk" for="dd'+i+'"><input type="checkbox" id="dd'+i+'" data-i="'+i+'"'+(on?" checked":"")+'><span><small>'+esc(r[0])+'</small>'+esc(r[1])+'</span></label>';
+    });
+    $("#dlist").innerHTML=h;
+    $("#dprog").style.width=Math.round(n/DD.length*100)+"%";
+    $("#dcount").textContent=n+" of "+DD.length+" checks done";
+  }
+  $("#dlist").addEventListener("change",function(e){var i=e.target.getAttribute("data-i");if(i===null)return;ticks[i]=e.target.checked;store("dpf.dd",ticks);renderDD()});
+  $("#dreset").addEventListener("click",function(){ticks={};store("dpf.dd",ticks);renderDD()});
+  renderDD();
+})();
+</script>
+</body>
+</html>
