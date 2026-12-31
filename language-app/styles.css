@@ -19,6 +19,7 @@ button:disabled{cursor:default}
 .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
 h1{font-size:26px;margin-bottom:12px}h2{font-size:20px;margin-bottom:8px}
 .muted{color:var(--muted)}
+dt{font-size:21px;font-weight:600;margin-top:12px}summary{cursor:pointer}
 .hello{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .hello svg{width:96px;flex:none}
 .bubble{border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}

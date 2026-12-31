@@ -1,10 +1,10 @@
 "use strict";
-const KEY = "lingo-lagoon-st-v1", MAX_HEARTS = 5, REFILL_MS = 4 * 3600e3;
+const KEY = "lingo-lagoon-st-v1", MAX_HEARTS = 5, REFILL_MS = 30 * 60e3;
 const LESSONS = COURSE.units.flatMap(u => u.lessons);
 const COLORS = ["#ff8fab", "#8ecae6", "#b8a1ff", "#ffc65c", "#7ddc9f"];
 const HATS = [["none", "None"], ["cap", "Cap"], ["bow", "Bow"], ["crown", "Crown"]];
 const fresh = () => ({ name: "Mango", color: COLORS[0], hat: "none", xp: 0, gems: 50, hearts: MAX_HEARTS,
-  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 20 });
+  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 10 });
 let S = fresh(), L = null, tab = "learn";
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -53,10 +53,10 @@ function mascot(mood = "happy") {
 
 function render() {
   settle();
-  const views = { learn, streak, shop, me };
+  const views = { learn, words, streak, shop, me };
   app.innerHTML = `<div class="top"><span title="Streak">🔥 ${S.streak}</span><span title="Gems">💎 ${S.gems}</span><span title="XP">⭐ ${S.xp}</span><span title="Hearts">❤️ ${S.hearts}</span></div>
     <main class="screen">${views[tab]()}</main>
-    <nav class="nav">${[["learn", "🏝️ Learn"], ["streak", "🔥 Streak"], ["shop", "💎 Shop"], ["me", "🦎 " + S.name]].map(([k, t]) =>
+    <nav class="nav">${[["learn", "🏝️ Learn"], ["words", "🗣️ Words"], ["streak", "🔥 Streak"], ["shop", "💎 Shop"], ["me", "🦎 " + S.name]].map(([k, t]) =>
       `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${esc(t)}</button>`).join("")}</nav>`;
 }
 
@@ -74,6 +74,13 @@ function learn() {
     ${S.done ? `<button class="btn good" data-act="review">Practice review (+1 ❤️)</button>` : ""}${path}`;
 }
 
+// Every word and sentence, for reading aloud with someone who knows the sounds.
+function words() {
+  return `<h1>Say it with Mum</h1><p class="muted">Mum says it, then you copy.</p><br>` +
+    LESSONS.map((l, i) => `<details class="card" ${i === Math.min(S.done, LESSONS.length - 1) ? "open" : ""}><summary><b>${l.icon} ${esc(l.title)}</b></summary><dl>${
+      [...l.words, ...l.sentences].map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></details>`).join("");
+}
+
 function streak() {
   const today = dayKey();
   const week = [...Array(7)].map((_, i) => { const k = addDays(today, i - 6); const [y, m, d] = k.split("-");
@@ -89,7 +96,7 @@ function shop() {
   const item = (act, title, info, cost, off) => `<div class="card"><h2>${title}</h2><p class="muted">${info}</p><br><button class="btn" data-act="${act}" ${off || S.gems < cost ? "disabled" : ""}>💎 ${cost}</button></div>`;
   return `<h1>Shop</h1>` + item("freeze", "❄️ Streak freeze", `Covers one missed day. You can hold 2 (have ${S.freezes}).`, 40, S.freezes >= 2)
     + item("refill", "❤️ Refill hearts", "Back to 5 hearts right away.", 30, S.hearts >= MAX_HEARTS)
-    + `<p class="muted">Earn gems by finishing lessons. A heart also returns every 4 hours.</p>`;
+    + `<p class="muted">Earn gems by finishing lessons. A heart also returns every 30 minutes.</p>`;
 }
 
 function me() {
@@ -127,7 +134,8 @@ function start(id, review) {
   settle();
   if (!review && !S.hearts) { tab = "shop"; return render(); }
   const queue = buildExercises(LESSONS[id] || LESSONS[0], review);
-  L = { id, review, queue, total: queue.length, right: 0, mistakes: 0 };
+  const said = shuffle(queue.filter(e => e.type === "choice").map(e => e.st)).slice(0, 3);
+  L = { id, review, queue, said, total: queue.length, right: 0, mistakes: 0 };
   next();
 }
 
@@ -203,10 +211,12 @@ function finish() {
   S.xp += xp; S.gems += gems; S.days[today] = (S.days[today] || 0) + xp;
   if (L.review) S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
   else if (L.id === S.done) S.done++;
-  save(); L = null;
+  save();
+  const said = L.said; L = null;
   app.innerHTML = `<main class="screen center">${mascot("cheer")}<h1>${perfect ? "Perfect lesson!" : "Lesson complete!"}</h1>
     <p class="muted">${extended ? `🔥 ${S.streak}-day streak! ` : ""}${esc(S.name)} is proud of you.</p>
     <div class="stats"><div class="card">XP<b>+${xp}</b></div><div class="card">Gems<b>+${gems}</b></div><div class="card">Streak<b>${S.streak}</b></div></div>
+    <div class="card"><b>Now say these to Mum:</b><p lang="st">${said.map(esc).join(" · ")}</p></div>
     <button class="btn" data-act="home">Continue</button></main>`;
 }
 

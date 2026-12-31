@@ -12,4 +12,7 @@ against web search summaries. There is no audio unless the device has a Sesotho 
 - `app.js`: game logic and mascot art
 - `styles.css`: look and feel
 
+Built for a 10-year-old: one lesson meets the default daily goal, hearts return every 30 minutes,
+and the "Words" tab lists every word to practise aloud with a parent.
+
 Progress is saved in the browser (`localStorage`), so it does not sync between devices.
