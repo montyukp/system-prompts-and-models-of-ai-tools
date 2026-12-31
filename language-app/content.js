@@ -8,7 +8,7 @@ const COURSE = { name: "Sesotho", voice: "st", units: [
       sentences: [["dumela ntate","hello sir"],["dumela mme","hello ma'am"],["ke a leboha ntate","thank you sir"]] },
     { title: "Being polite", icon: "🤝",
       words: [["ee","yes"],["tjhe","no"],["ke kopa","may I please have"],["o phela jwang","how are you"],["ke phela hantle","I am well"],["robala hantle","sleep well"]],
-      sentences: [["ke phela hantle ke a leboha","I am well thank you"],["lebitso la ka ke Thabo","my name is Thabo"],["ee ke a leboha","yes thank you"]] } ] },
+      sentences: [["ke phela hantle ke a leboha","I am well thank you"],["lebitso la ka ke {name}","my name is {name}"],["ee ke a leboha","yes thank you"]] } ] },
   { title: "Family & food", color: "#d9572b", tip: "Ausi and abuti are also friendly ways to greet someone around your own age.", lessons: [
     { title: "Family", icon: "🏡",
       words: [["mme","mother"],["ntate","father"],["nkgono","grandmother"],["ntatemoholo","grandfather"],["ausi","sister"],["abuti","brother"],["ngwana","child"],["motswalle","friend"]],

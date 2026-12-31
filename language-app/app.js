@@ -4,7 +4,7 @@ const LESSONS = COURSE.units.flatMap(u => u.lessons);
 const COLORS = ["#ff8fab", "#8ecae6", "#b8a1ff", "#ffc65c", "#7ddc9f"];
 const HATS = [["none", "None"], ["cap", "Cap"], ["bow", "Bow"], ["crown", "Crown"]];
 const fresh = () => ({ name: "Mango", color: COLORS[0], hat: "none", xp: 0, gems: 50, hearts: MAX_HEARTS,
-  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 20, gold: [] });
+  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 20, gold: [], player: "" });
 let S = fresh(), L = null, tab = "learn";
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -17,6 +17,8 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const addDays = (key, n) => { const [y, m, d] = key.split("-").map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const todayXp = () => S.days[dayKey()] || 0;
+// Puts the learner's own name into sentences written with {name}.
+const mine = pair => pair.map(t => t.replaceAll("{name}", () => S.player));
 
 // Spend streak freezes on missed days; reset the streak if there are not enough.
 function settle() {
@@ -51,7 +53,21 @@ function mascot(mood = "happy") {
     ${eye(74)}${eye(126)}${mouth}${hat}</svg>`;
 }
 
+// First visit: the mascot asks who is learning.
+function welcome() {
+  app.innerHTML = `<main class="screen center">${mascot("happy")}<h1>Dumela! I'm ${esc(S.name)}.</h1>
+    <p class="muted">What's your name?</p><br>
+    <input class="type" id="player" maxlength="20" autocomplete="off" aria-label="Your name" placeholder="Type your name"><br><br>
+    <button class="btn" data-act="hello" disabled>Let's go!</button></main>`;
+}
+function meet() {
+  const name = $("#player").value.trim().replace(/\s+/g, " ");
+  if (!name) return;
+  S.player = name; save(); render();
+}
+
 function render() {
+  if (!S.player) return welcome();
   settle();
   const views = { learn, words, streak, shop, me };
   app.innerHTML = `<div class="top"><span title="Streak">🔥 ${S.streak}</span><span title="Gems">💎 ${S.gems}</span><span title="XP">⭐ ${S.xp}</span><span title="Hearts">❤️ ${S.hearts}</span></div>
@@ -62,8 +78,8 @@ function render() {
 
 function learn() {
   const xp = todayXp(), played = S.last === dayKey();
-  const line = xp >= S.goal ? "Daily goal smashed. Amazing!" : played ? "Nice start! A bit more to hit your goal."
-    : S.streak ? `Your ${S.streak}-day streak needs a lesson today!` : "Dumela! Ready for today's lesson?";
+  const line = xp >= S.goal ? `Daily goal smashed. Amazing, ${esc(S.player)}!` : played ? `Nice start, ${esc(S.player)}! A bit more to hit your goal.`
+    : S.streak ? `${esc(S.player)}, your ${S.streak}-day streak needs a lesson today!` : `Dumela, ${esc(S.player)}! Ready for today's lesson?`;
   let i = 0;
   const path = COURSE.units.map((u, n) => `<div class="unit" style="background:${u.color}"><small>Unit ${n + 1}</small><h2>${u.title}</h2><small>${u.tip}</small></div><div class="path">` +
     u.lessons.map((l, k) => { const id = i++;
@@ -78,7 +94,7 @@ function learn() {
 function words() {
   return `<h1>Say it with Mum</h1><p class="muted">Mum says it, then you copy.</p><br>` +
     LESSONS.map((l, i) => `<details class="card" ${i === Math.min(S.done, LESSONS.length - 1) ? "open" : ""}><summary><b>${l.icon} ${esc(l.title)}</b></summary><dl>${
-      [...l.words, ...l.sentences].map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></details>`).join("");
+      [...l.words, ...l.sentences.map(mine)].map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></details>`).join("");
 }
 
 function streak() {
@@ -100,7 +116,7 @@ function shop() {
 }
 
 function me() {
-  return `<h1>Your mascot</h1><div class="center">${mascot("happy")}</div><div class="card">
+  return `<div class="card"><label for="me"><b>Your name</b></label><input id="me" class="type" maxlength="20" value="${esc(S.player)}"></div><h1>Your mascot</h1><div class="center">${mascot("happy")}</div><div class="card">
     <label for="name"><b>Name</b></label><input id="name" class="type" maxlength="16" value="${esc(S.name)}">
     <div class="row">${COLORS.map(c => `<button class="sw ${S.color === c ? "sel" : ""}" style="background:${c}" data-color="${c}" aria-label="Colour ${c}"></button>`).join("")}</div>
     <div class="row">${HATS.map(([k, t]) => `<button class="chip ${S.hat === k ? "sel" : ""}" data-hat="${k}">${t}</button>`).join("")}</div></div>`;
@@ -119,12 +135,12 @@ window.speechSynthesis?.getVoices(); // voices load lazily; ask early
 function buildExercises(lesson, review, hard) {
   const pool = LESSONS.slice(0, Math.max(S.done + 1, 1));
   const words = shuffle(review ? pool.flatMap(l => l.words) : lesson.words);
-  const sentences = shuffle(review ? pool.flatMap(l => l.sentences) : lesson.sentences);
+  const sentences = shuffle(review ? pool.flatMap(l => l.sentences) : lesson.sentences).map(mine);
   const allWords = LESSONS.flatMap(l => l.words);
   const choice = (w, from, listen) => ({ type: "choice", listen, q: w[from], a: w[1 - from], st: w[0],
     opts: shuffle([w[1 - from], ...shuffle([...new Set(allWords.map(x => x[1 - from]))].filter(x => x !== w[1 - from])).slice(0, 3)]) });
   const bank = s => { const a = s[0].split(" ");
-    const from = hard ? LESSONS.flatMap(l => l.sentences) : sentences;
+    const from = hard ? LESSONS.flatMap(l => l.sentences).map(mine) : sentences;
     const extra = shuffle([...new Set(from.flatMap(x => x[0].split(" ")))].filter(x => !a.includes(x))).slice(0, hard ? 6 : 3);
     return { type: "bank", q: s[1], a: s[0], tiles: shuffle([...a, ...extra]) }; };
   const type = w => ({ type: "type", q: w[1], a: w[0] });
@@ -219,7 +235,7 @@ function finish() {
   save();
   const said = L.said; L = null;
   app.innerHTML = `<main class="screen center">${mascot("cheer")}<h1>${perfect ? "Perfect lesson!" : "Lesson complete!"}</h1>
-    <p class="muted">${extended ? `🔥 ${S.streak}-day streak! ` : ""}${esc(S.name)} is proud of you.</p>
+    <p class="muted">${extended ? `🔥 ${S.streak}-day streak! ` : ""}${esc(S.name)} is proud of you, ${esc(S.player)}.</p>
     <div class="stats"><div class="card">XP<b>+${xp}</b></div><div class="card">Gems<b>+${gems}</b></div><div class="card">Streak<b>${S.streak}</b></div></div>
     <div class="card"><b>Now say these to Mum:</b><p lang="st">${said.map(esc).join(" · ")}</p></div>
     <button class="btn" data-act="home">Continue</button></main>`;
@@ -250,6 +266,7 @@ app.addEventListener("click", ev => {
     } else { L.picked.splice(L.picked.indexOf(i), 1); $(`.bank [data-tile="${i}"]`).classList.remove("used"); b.remove(); }
     setReady();
   }
+  else if (d.act === "hello") meet();
   else if (d.act === "say") speak(L.ex.q);
   else if (d.act === "check") check();
   else if (d.act === "next") !L.queue.length ? finish() : !L.review && !S.hearts ? outOfHearts() : next();
@@ -261,9 +278,12 @@ app.addEventListener("click", ev => {
 });
 app.addEventListener("input", e => {
   if (e.target.id === "typed") setReady();
+  if (e.target.id === "player") $('[data-act="hello"]').disabled = !e.target.value.trim();
+  if (e.target.id === "me" && e.target.value.trim()) { S.player = e.target.value.trim().replace(/\s+/g, " "); save(); }
   if (e.target.id === "name") { S.name = e.target.value.trim() || "Mango"; save(); $(".nav button:last-child").textContent = "🦎 " + S.name; }
 });
 app.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "player") meet();
   if (e.key === "Enter" && e.target.id === "typed" && L && !L.answered && current().trim()) { e.preventDefault(); check(); }
 });
 render();
