@@ -4,7 +4,7 @@ const LESSONS = COURSE.units.flatMap(u => u.lessons);
 const COLORS = ["#ff8fab", "#8ecae6", "#b8a1ff", "#ffc65c", "#7ddc9f"];
 const HATS = [["none", "None"], ["cap", "Cap"], ["bow", "Bow"], ["crown", "Crown"]];
 const fresh = () => ({ name: "Mango", color: COLORS[0], hat: "none", xp: 0, gems: 50, hearts: MAX_HEARTS,
-  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 10 });
+  heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 20, gold: [] });
 let S = fresh(), L = null, tab = "learn";
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -67,7 +67,7 @@ function learn() {
   let i = 0;
   const path = COURSE.units.map((u, n) => `<div class="unit" style="background:${u.color}"><small>Unit ${n + 1}</small><h2>${u.title}</h2><small>${u.tip}</small></div><div class="path">` +
     u.lessons.map((l, k) => { const id = i++;
-      return `<div style="transform:translateX(${[0, 60, -60][k % 3]}px)" class="center"><button class="node ${id === S.done ? "now" : ""}" style="--c:${u.color}" data-lesson="${id}" ${id > S.done ? "disabled" : ""} aria-label="${l.title}${id > S.done ? ", locked" : ""}">${id > S.done ? "🔒" : l.icon}</button><div class="label">${l.title}${id < S.done ? " ✓" : ""}</div></div>`;
+      return `<div style="transform:translateX(${[0, 60, -60][k % 3]}px)" class="center"><button class="node ${id === S.done ? "now" : ""}" style="--c:${u.color}" data-lesson="${id}" ${id > S.done ? "disabled" : ""} aria-label="${l.title}${id > S.done ? ", locked" : ""}">${id > S.done ? "🔒" : S.gold.includes(id) ? "👑" : l.icon}</button><div class="label">${l.title}${S.gold.includes(id) ? " · mastered" : id < S.done ? " ✓ Tap for challenge" : ""}</div></div>`;
     }).join("") + `</div>`).join("");
   return `<div class="hello">${mascot(played ? "cheer" : S.streak ? "sleepy" : "happy")}<div class="bubble">${line}</div></div>
     <div class="card"><b>Daily goal</b> <span class="muted">${Math.min(xp, S.goal)} / ${S.goal} XP</span><div class="bar"><i style="width:${Math.min(100, xp / S.goal * 100)}%"></i></div></div>
@@ -116,7 +116,7 @@ function speak(text) {
 }
 window.speechSynthesis?.getVoices(); // voices load lazily; ask early
 
-function buildExercises(lesson, review) {
+function buildExercises(lesson, review, hard) {
   const pool = LESSONS.slice(0, Math.max(S.done + 1, 1));
   const words = shuffle(review ? pool.flatMap(l => l.words) : lesson.words);
   const sentences = shuffle(review ? pool.flatMap(l => l.sentences) : lesson.sentences);
@@ -124,18 +124,22 @@ function buildExercises(lesson, review) {
   const choice = (w, from, listen) => ({ type: "choice", listen, q: w[from], a: w[1 - from], st: w[0],
     opts: shuffle([w[1 - from], ...shuffle([...new Set(allWords.map(x => x[1 - from]))].filter(x => x !== w[1 - from])).slice(0, 3)]) });
   const bank = s => { const a = s[0].split(" ");
-    const extra = shuffle(sentences.flatMap(x => x[0].split(" ")).filter(x => !a.includes(x))).slice(0, 3);
+    const from = hard ? LESSONS.flatMap(l => l.sentences) : sentences;
+    const extra = shuffle([...new Set(from.flatMap(x => x[0].split(" ")))].filter(x => !a.includes(x))).slice(0, hard ? 6 : 3);
     return { type: "bank", q: s[1], a: s[0], tiles: shuffle([...a, ...extra]) }; };
+  const type = w => ({ type: "type", q: w[1], a: w[0] });
+  // Challenge level: no multiple choice, everything recalled from English.
+  if (hard) return shuffle([...words.slice(0, 5).map(type), ...sentences.slice(0, 3).map(bank), type(sentences[0])]);
   return [choice(words[0], 0), choice(words[1], 1), { type: "pairs", pairs: words.slice(0, 4) }, bank(sentences[0]),
-    voice() ? choice(words[2], 0, true) : choice(words[2], 0), { type: "type", q: words[3][1], a: words[3][0] }, choice(words[4], 0), bank(sentences[1])];
+    voice() ? choice(words[2], 0, true) : choice(words[2], 0), type(words[3]), choice(words[4], 0), bank(sentences[1]), type(words[0])];
 }
 
-function start(id, review) {
+function start(id, review, hard) {
   settle();
   if (!review && !S.hearts) { tab = "shop"; return render(); }
-  const queue = buildExercises(LESSONS[id] || LESSONS[0], review);
-  const said = shuffle(queue.filter(e => e.type === "choice").map(e => e.st)).slice(0, 3);
-  L = { id, review, queue, said, total: queue.length, right: 0, mistakes: 0 };
+  const queue = buildExercises(LESSONS[id] || LESSONS[0], review, hard);
+  const said = shuffle([...new Set(queue.filter(e => e.type === "choice" || e.type === "type").map(e => e.st || e.a))]).slice(0, 3);
+  L = { id, review, hard, queue, said, total: queue.length, right: 0, mistakes: 0 };
   next();
 }
 
@@ -204,13 +208,14 @@ function pickPair(btn) {
 }
 
 function finish() {
-  const today = dayKey(), perfect = !L.mistakes, xp = (L.review ? 5 : 10) + (perfect ? 5 : 0), gems = L.review ? 2 : 10;
+  const today = dayKey(), perfect = !L.mistakes, xp = (L.review ? 5 : L.hard ? 20 : 10) + (perfect ? 5 : 0), gems = L.review ? 2 : L.hard ? 15 : 10;
   settle();
   const extended = S.last !== today;
   if (extended) { S.streak++; S.last = today; S.best = Math.max(S.best, S.streak); }
   S.xp += xp; S.gems += gems; S.days[today] = (S.days[today] || 0) + xp;
   if (L.review) S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
   else if (L.id === S.done) S.done++;
+  if (L.hard && !S.gold.includes(L.id)) S.gold.push(L.id);
   save();
   const said = L.said; L = null;
   app.innerHTML = `<main class="screen center">${mascot("cheer")}<h1>${perfect ? "Perfect lesson!" : "Lesson complete!"}</h1>
@@ -231,7 +236,7 @@ app.addEventListener("click", ev => {
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.tab) { tab = d.tab; render(); }
-  else if (d.lesson) start(+d.lesson, false);
+  else if (d.lesson) start(+d.lesson, false, +d.lesson < S.done);
   else if (d.goal) { S.goal = +d.goal; save(); render(); }
   else if (d.color) { S.color = d.color; save(); render(); }
   else if (d.hat) { S.hat = d.hat; save(); render(); }
