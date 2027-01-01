@@ -92,9 +92,9 @@ function learn() {
 
 // Every word and sentence, for reading aloud with someone who knows the sounds.
 function words() {
-  return `<h1>Say it with Mum</h1><p class="muted">Mum says it, then you copy.</p><br>` +
+  return `<h1>Say it with Mum</h1><p class="muted">Mum says it, then you copy.</p><br>` + guide() +
     LESSONS.map((l, i) => `<details class="card" ${i === Math.min(S.done, LESSONS.length - 1) ? "open" : ""}><summary><b>${l.icon} ${esc(l.title)}</b></summary><dl>${
-      [...l.words, ...l.sentences.map(mine)].map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></details>`).join("");
+      [...l.words, ...l.sentences.map(mine)].map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd>${sound(st)}</dd><dd class="muted">${esc(en)}</dd>`).join("")}</dl></details>`).join("");
 }
 
 function streak() {
@@ -132,14 +132,22 @@ function speak(text) {
 }
 window.speechSynthesis?.getVoices(); // voices load lazily; ask early
 
+// "Say it like" line for a word or sentence; the learner's own name is left as typed.
+function sound(text) {
+  const name = S.player && text.endsWith(" " + S.player) ? S.player : "";
+  const parts = (name ? text.slice(0, -name.length - 1) : text).split(" ").map(w => SOUNDS[w]);
+  return parts.every(Boolean) ? `<span class="say">🗣️ ${esc([...parts, name].join(" ").trim())}</span>` : "";
+}
+const guide = () => `<details class="card"><summary><b>How to read the sounds</b></summary><p>Say the part in CAPITALS a little longer.</p>${SOUND_GUIDE.map(t => `<p>• ${esc(t)}</p>`).join("")}</details>`;
+
 // Teaching cards shown before the exercises: how it works, each word in use, then the sentences.
 function teach(id) {
   const l = LESSONS[id];
   const cards = [
-    `<h1>${l.icon} ${esc(l.title)}</h1><p class="muted">First, how it works</p><br>${l.about.map(t => `<div class="card">${esc(t)}</div>`).join("")}`,
-    ...l.words.map(([st, en, when, ex, exEn], i) => `<p class="muted">New word ${i + 1} of ${l.words.length}</p><div class="center"><div class="big" lang="st">${esc(st)}</div><h2>${esc(en)}</h2></div><p>${esc(when)}</p><br>
-      <div class="card"><p class="muted">In a sentence</p><dl><dt lang="st">${esc(ex)}</dt><dd>${esc(exEn)}</dd></dl></div>`),
-    `<h1>Put it together</h1><p class="muted">These sentences are in your exercises.</p><br><div class="card"><dl>${l.sentences.map(mine).map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></div>`];
+    `<h1>${l.icon} ${esc(l.title)}</h1><p class="muted">First, how it works</p><br>${l.about.map(t => `<div class="card">${esc(t)}</div>`).join("")}${guide()}`,
+    ...l.words.map(([st, en, when, ex, exEn], i) => `<p class="muted">New word ${i + 1} of ${l.words.length}</p><div class="center"><div class="big" lang="st">${esc(st)}</div>${sound(st)}<h2>${esc(en)}</h2></div><p>${esc(when)}</p><br>
+      <div class="card"><p class="muted">In a sentence</p><dl><dt lang="st">${esc(ex)}</dt><dd>${sound(ex)}</dd><dd>${esc(exEn)}</dd></dl></div>`),
+    `<h1>Put it together</h1><p class="muted">These sentences are in your exercises.</p><br><div class="card"><dl>${l.sentences.map(mine).map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd>${sound(st)}</dd><dd class="muted">${esc(en)}</dd>`).join("")}</dl></div>`];
   T = { id, i: 0, cards, hard: id < S.done };
   drawTeach();
 }

@@ -96,3 +96,20 @@ const COURSE = { name: "Sesotho", voice: "st", units: [
         ["leshome","ten","Both hands.","robong leshome","nine ten"]],
       sentences: [["tshelela supa robedi","six seven eight"],["robedi robong leshome","eight nine ten"]] } ] }
 ]};
+
+// How each word sounds, written for an English reader. CAPITALS = hold that part a little longer.
+// These are approximations and do not show tone. A new Sesotho word needs an entry here.
+const SOUNDS = Object.fromEntries(`dumela doo-MEH-lah,dumelang doo-MEH-lahng,bomme bohm-MEH,sala SAH-lah,tsamaya tsah-MAH-yah,
+hantle HAHN-tleh,ke keh,a ah,leboha leh-BOH-hah,ee EH-eh,tjhe CHEH,kopa KOH-pah,o oh,phela PEH-lah,jwang jwahng,
+robala roh-BAH-lah,lebitso leh-BEE-tsoh,la lah,ka kah,mme mm-MEH,ntate n-TAH-teh,nkgono n-KHOH-noh,
+ntatemoholo n-tah-teh-moh-HOH-loh,ausi ah-OO-see,abuti ah-BOO-tee,ngwana NGWAH-nah,motswalle moh-TSWAHL-leh,
+bohobe boh-HOH-beh,nama NAH-mah,lehe LEH-heh,papa PAH-pah,batla BAH-tlah,metsi MEH-tsee,lebese leh-BEH-seh,
+tee TEH-eh,kofi KOH-fee,le leh,ntja n-CHAH,katse KAH-tseh,kgomo KHOH-moh,pere PEH-reh,nku n-KOO,tau TAH-oo,
+tlou TLOH-oo,nngwe n-NGWEH,pedi PEH-dee,tharo TAH-roh,nne n-NEH,hlano HLAH-noh,tshelela tseh-LEH-lah,
+supa SOO-pah,robedi roh-BEH-dee,robong roh-BOHNG,leshome leh-SHOH-meh`.split(",").map(s => s.trim().split(" ")));
+
+const SOUND_GUIDE = [
+  "ph and th are a p and a t with a puff of air. They are not the f in phone or the th in thing.",
+  "kg is a rough k from the back of the throat, like the end of the Scottish word loch.",
+  "hl: put your tongue where you say L, then blow.",
+  "ng can start a word. It is the sound at the end of sing."];
