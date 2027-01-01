@@ -7,8 +7,9 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button:disabled{cursor:default}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;padding:12px 18px;border-bottom:2px solid var(--line);font-weight:600}
-.screen{flex:1;padding:18px 18px 100px}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:var(--card);border-top:2px solid var(--line)}
+.screen{flex:1;padding:18px 18px calc(100px + var(--badge,0px))}
+#app{padding-bottom:var(--badge,0px)}
+.nav{position:fixed;bottom:var(--badge,0px);left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:var(--card);border-top:2px solid var(--line)}
 .nav button{flex:1;border:0;background:none;padding:10px;font-weight:500;color:var(--muted)}
 .nav button.on{color:var(--brand);font-weight:700}
 .btn{width:100%;border:0;border-radius:16px;padding:14px;background:var(--brand);color:#fff;font-weight:600;box-shadow:0 5px 0 var(--brand-d)}
@@ -49,7 +50,7 @@ dt{font-size:21px;font-weight:600;margin-top:12px}summary{cursor:pointer}
 .chip.used{visibility:hidden}
 .type{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
 .speak{border:0;border-radius:20px;background:var(--brand);color:#fff;font-size:34px;padding:16px 26px;margin-bottom:20px;box-shadow:0 5px 0 var(--brand-d)}
-.foot{position:sticky;bottom:0;padding:16px 18px 24px;background:var(--bg);border-top:2px solid var(--line)}
+.foot{position:sticky;bottom:var(--badge,0px);padding:16px 18px 24px;background:var(--bg);border-top:2px solid var(--line)}
 .foot.ok{background:var(--good-bg);color:var(--good-d)}.foot.no{background:var(--bad-bg);color:var(--bad-d)}
 .foot p{margin-bottom:12px;font-weight:600}
 .center{text-align:center}.center svg{width:190px}

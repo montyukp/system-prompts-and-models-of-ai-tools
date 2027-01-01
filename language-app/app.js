@@ -11,6 +11,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
+// Netlify's free plan puts a badge in the bottom corner; keep our buttons above it.
+if (location.hostname.endsWith(".netlify.app")) document.documentElement.style.setProperty("--badge", "64px");
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Local calendar day, so a streak rolls over at the learner's own midnight.
