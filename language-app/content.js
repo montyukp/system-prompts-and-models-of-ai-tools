@@ -1,32 +1,98 @@
 // Sesotho (Southern Sotho), South African spelling. Please have a Sesotho speaker check it.
 // Add a unit or lesson here and it appears on the path automatically.
-// words: [sesotho, english] (5 or more)   sentences: [sesotho, english] (2 or more)
+// about: lines shown before the words, explaining how they work.
+// words: [sesotho, english, when to use it, example in sesotho, example in english] (5 or more)
+// sentences: [sesotho, english] (2 or more)
 const COURSE = { name: "Sesotho", voice: "st", units: [
   { title: "Dumela!", color: "#6c5ce7", tip: "To be polite, add ntate (sir) or mme (ma'am) when you greet a grown-up.", lessons: [
     { title: "Greetings", icon: "👋",
-      words: [["dumela","hello (to one person)"],["dumelang","hello (to many people)"],["sala hantle","goodbye (to someone staying)"],["tsamaya hantle","goodbye (to someone leaving)"],["ke a leboha","thank you"]],
+      about: ["Greeting people matters a lot. Greet first, before you ask for anything.",
+        "There are two goodbyes. Sala means stay and tsamaya means go. Hantle means well.",
+        "To be polite, add ntate (sir) or mme (ma'am) after the greeting."],
+      words: [
+        ["dumela","hello (to one person)","Say this to one person.","dumela ntate","hello sir"],
+        ["dumelang","hello (to many people)","Say this to two or more people.","dumelang bomme","hello ladies"],
+        ["sala hantle","goodbye (to someone staying)","You are leaving and they stay. It means 'stay well'.","sala hantle mme","stay well ma'am"],
+        ["tsamaya hantle","goodbye (to someone leaving)","They are leaving. It means 'go well'.","tsamaya hantle ntate","go well sir"],
+        ["ke a leboha","thank you","Say this whenever someone gives you something or helps you.","ke a leboha mme","thank you ma'am"]],
       sentences: [["dumela ntate","hello sir"],["dumela mme","hello ma'am"],["ke a leboha ntate","thank you sir"]] },
     { title: "Being polite", icon: "🤝",
-      words: [["ee","yes"],["tjhe","no"],["ke kopa","may I please have"],["o phela jwang","how are you"],["ke phela hantle","I am well"],["robala hantle","sleep well"]],
+      about: ["Ke means I. You will see it at the start of many sentences.",
+        "Ke kopa is the polite way to ask for something. Put the thing you want after it.",
+        "When someone asks o phela jwang, answer ke phela hantle.",
+        "Lebitso means name and la ka means my. So lebitso la ka ke ... means 'my name is ...'."],
+      words: [
+        ["ee","yes","Use it to agree.","ee ke a leboha","yes thank you"],
+        ["tjhe","no","Add thank you to say no politely.","tjhe ke a leboha","no thank you"],
+        ["ke kopa","may I please have","Put the thing you want after it.","ke kopa metsi","may I please have water"],
+        ["o phela jwang","how are you","Ask this after you say hello.","o phela jwang ntate","how are you sir"],
+        ["ke phela hantle","I am well","The answer to 'how are you'.","ke phela hantle ke a leboha","I am well thank you"],
+        ["robala hantle","sleep well","Say it at bedtime.","robala hantle nkgono","sleep well grandmother"]],
       sentences: [["ke phela hantle ke a leboha","I am well thank you"],["lebitso la ka ke {name}","my name is {name}"],["ee ke a leboha","yes thank you"]] } ] },
   { title: "Family & food", color: "#d9572b", tip: "Ausi and abuti are also friendly ways to greet someone around your own age.", lessons: [
     { title: "Family", icon: "🏡",
-      words: [["mme","mother"],["ntate","father"],["nkgono","grandmother"],["ntatemoholo","grandfather"],["ausi","sister"],["abuti","brother"],["ngwana","child"],["motswalle","friend"]],
-      sentences: [["dumela nkgono","hello grandmother"],["sala hantle ausi","goodbye sister (you are staying)"],["tsamaya hantle abuti","goodbye brother (you are leaving)"]] },
+      about: ["Family words are also used to show respect to people who are not your family.",
+        "Call an older woman mme and an older man ntate.",
+        "Put the family word after the greeting: dumela nkgono."],
+      words: [
+        ["mme","mother","Also means ma'am.","dumela mme","hello mother"],
+        ["ntate","father","Also means sir.","dumela ntate","hello father"],
+        ["nkgono","grandmother","Also used for very old women.","sala hantle nkgono","stay well grandmother"],
+        ["ntatemoholo","grandfather","Also used for very old men.","ke a leboha ntatemoholo","thank you grandfather"],
+        ["ausi","sister","Also a friendly way to address a girl or young woman.","dumela ausi","hello sister"],
+        ["abuti","brother","Also a friendly way to address a boy or young man.","tsamaya hantle abuti","go well brother"],
+        ["ngwana","child","A young person.","dumela ngwana","hello child"],
+        ["motswalle","friend","Someone you like to play with.","dumela motswalle","hello friend"]],
+      sentences: [["dumela nkgono","hello grandmother"],["sala hantle ausi","goodbye sister (you are leaving)"],["tsamaya hantle abuti","goodbye brother (they are leaving)"]] },
     { title: "Food", icon: "🍞",
-      words: [["bohobe","bread"],["nama","meat"],["lehe","egg"],["papa","maize porridge"],["ke batla","I want"]],
+      about: ["Ke batla means I want. Put the food after it: ke batla bohobe.",
+        "At the table it is more polite to say ke kopa (may I please have)."],
+      words: [
+        ["bohobe","bread","Food.","ke batla bohobe","I want bread"],
+        ["nama","meat","Food.","ke kopa nama","may I please have meat"],
+        ["lehe","egg","Food.","ke batla lehe","I want an egg"],
+        ["papa","maize porridge","A very common food in South Africa.","ke kopa papa","may I please have porridge"],
+        ["ke batla","I want","Put what you want after it.","ke batla papa","I want porridge"]],
       sentences: [["ke batla bohobe","I want bread"],["ke kopa nama","may I please have meat"],["ke batla lehe","I want an egg"]] },
     { title: "Drinks", icon: "🥛",
-      words: [["metsi","water"],["lebese","milk"],["tee","tea"],["kofi","coffee"],["ke batla","I want"]],
+      about: ["Drinks work the same way as food: ke batla or ke kopa, then the drink.",
+        "Add mme or ntate at the end to be extra polite."],
+      words: [
+        ["metsi","water","A drink.","ke batla metsi","I want water"],
+        ["lebese","milk","A drink.","ke kopa lebese","may I please have milk"],
+        ["tee","tea","A drink.","ke kopa tee","may I please have tea"],
+        ["kofi","coffee","A drink, mostly for grown-ups.","ke kopa kofi ntate","may I please have coffee sir"],
+        ["ke batla","I want","Put what you want after it.","ke batla lebese","I want milk"]],
       sentences: [["ke batla metsi","I want water"],["ke kopa lebese","may I please have milk"],["ke kopa tee mme","may I please have tea ma'am"]] } ] },
   { title: "Animals & numbers", color: "#0f8b7d", tip: "Look out for tau and tlou if you visit a game reserve!", lessons: [
     { title: "Animals", icon: "🦁",
-      words: [["ntja","dog"],["katse","cat"],["kgomo","cow"],["pere","horse"],["nku","sheep"],["tau","lion"],["tlou","elephant"]],
+      about: ["Le means and: ntja le katse is 'a dog and a cat'.",
+        "Sesotho has no separate word for 'a' or 'the'. Ntja can mean 'a dog' or 'the dog'."],
+      words: [
+        ["ntja","dog","A pet.","ke batla ntja","I want a dog"],
+        ["katse","cat","A pet.","ntja le katse","a dog and a cat"],
+        ["kgomo","cow","A farm animal.","kgomo le pere","a cow and a horse"],
+        ["pere","horse","A farm animal.","ke batla pere","I want a horse"],
+        ["nku","sheep","A farm animal.","nku le kgomo","a sheep and a cow"],
+        ["tau","lion","A wild animal.","tau le tlou","a lion and an elephant"],
+        ["tlou","elephant","A wild animal.","tlou le tau","an elephant and a lion"]],
       sentences: [["ke batla ntja","I want a dog"],["ke batla katse","I want a cat"],["ke batla pere","I want a horse"]] },
     { title: "Count 1 to 5", icon: "✋",
-      words: [["nngwe","one"],["pedi","two"],["tharo","three"],["nne","four"],["hlano","five"]],
+      about: ["Learn these as a counting chant, saying them in order on your fingers."],
+      words: [
+        ["nngwe","one","The first number.","nngwe pedi","one two"],
+        ["pedi","two","Comes after nngwe.","nngwe pedi tharo","one two three"],
+        ["tharo","three","Comes after pedi.","pedi tharo nne","two three four"],
+        ["nne","four","Comes after tharo.","tharo nne hlano","three four five"],
+        ["hlano","five","A whole hand.","nne hlano","four five"]],
       sentences: [["nngwe pedi tharo","one two three"],["tharo nne hlano","three four five"]] },
     { title: "Count 6 to 10", icon: "🔟",
-      words: [["tshelela","six"],["supa","seven"],["robedi","eight"],["robong","nine"],["leshome","ten"]],
+      about: ["Carry on the chant from five, using your second hand."],
+      words: [
+        ["tshelela","six","Comes after hlano.","hlano tshelela","five six"],
+        ["supa","seven","Comes after tshelela.","tshelela supa","six seven"],
+        ["robedi","eight","Comes after supa.","supa robedi","seven eight"],
+        ["robong","nine","Comes after robedi.","robedi robong","eight nine"],
+        ["leshome","ten","Both hands.","robong leshome","nine ten"]],
       sentences: [["tshelela supa robedi","six seven eight"],["robedi robong leshome","eight nine ten"]] } ] }
 ]};

@@ -1,6 +1,8 @@
 # Lingo Lagoon
 
 A game-like Sesotho (Southern Sotho, South African spelling) learning app with daily lessons, streaks, hearts, XP, gems and an axolotl mascot.
+Each lesson teaches first (how it works, then every word in a sentence) and then tests.
+
 Plain HTML, CSS and JavaScript: no build step.
 
 Run it by opening `index.html`, or serve it with `python3 -m http.server`.

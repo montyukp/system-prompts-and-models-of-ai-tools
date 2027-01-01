@@ -5,7 +5,7 @@ const COLORS = ["#ff8fab", "#8ecae6", "#b8a1ff", "#ffc65c", "#7ddc9f"];
 const HATS = [["none", "None"], ["cap", "Cap"], ["bow", "Bow"], ["crown", "Crown"]];
 const fresh = () => ({ name: "Mango", color: COLORS[0], hat: "none", xp: 0, gems: 50, hearts: MAX_HEARTS,
   heartAt: 0, streak: 0, best: 0, last: "", freezes: 0, frozen: [], days: {}, done: 0, goal: 20, gold: [], player: "" });
-let S = fresh(), L = null, tab = "learn";
+let S = fresh(), L = null, T = null, tab = "learn";
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -132,6 +132,26 @@ function speak(text) {
 }
 window.speechSynthesis?.getVoices(); // voices load lazily; ask early
 
+// Teaching cards shown before the exercises: how it works, each word in use, then the sentences.
+function teach(id) {
+  const l = LESSONS[id];
+  const cards = [
+    `<h1>${l.icon} ${esc(l.title)}</h1><p class="muted">First, how it works</p><br>${l.about.map(t => `<div class="card">${esc(t)}</div>`).join("")}`,
+    ...l.words.map(([st, en, when, ex, exEn], i) => `<p class="muted">New word ${i + 1} of ${l.words.length}</p><div class="center"><div class="big" lang="st">${esc(st)}</div><h2>${esc(en)}</h2></div><p>${esc(when)}</p><br>
+      <div class="card"><p class="muted">In a sentence</p><dl><dt lang="st">${esc(ex)}</dt><dd>${esc(exEn)}</dd></dl></div>`),
+    `<h1>Put it together</h1><p class="muted">These sentences are in your exercises.</p><br><div class="card"><dl>${l.sentences.map(mine).map(([st, en]) => `<dt lang="st">${esc(st)}</dt><dd class="muted">${esc(en)}</dd>`).join("")}</dl></div>`];
+  T = { id, i: 0, cards, hard: id < S.done };
+  drawTeach();
+}
+function drawTeach() {
+  const last = T.i === T.cards.length - 1;
+  app.innerHTML = `<div class="lessonhead"><button class="x" data-act="quit" aria-label="Close lesson">✕</button><div class="bar"><i style="width:${(T.i + 1) / T.cards.length * 100}%"></i></div></div>
+    <main class="screen" style="padding-bottom:18px">${T.cards[T.i]}</main>
+    <div class="foot"><button class="btn ${last ? "good" : ""}" data-act="${last ? "go" : "tnext"}">${last ? (T.hard ? "Start the challenge" : "Start exercises") : "Next"}</button>
+    <div class="links">${T.i ? `<button class="x" data-act="tback">← Back</button>` : "<span></span>"}${last ? "" : `<button class="x" data-act="go">I know these, skip</button>`}</div></div>`;
+  window.scrollTo(0, 0);
+}
+
 function buildExercises(lesson, review, hard) {
   const pool = LESSONS.slice(0, Math.max(S.done + 1, 1));
   const words = shuffle(review ? pool.flatMap(l => l.words) : lesson.words);
@@ -252,7 +272,10 @@ app.addEventListener("click", ev => {
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.tab) { tab = d.tab; render(); }
-  else if (d.lesson) start(+d.lesson, false, +d.lesson < S.done);
+  else if (d.lesson) teach(+d.lesson);
+  else if (d.act === "tnext") { T.i++; drawTeach(); }
+  else if (d.act === "tback") { T.i--; drawTeach(); }
+  else if (d.act === "go") start(T.id, false, T.hard);
   else if (d.goal) { S.goal = +d.goal; save(); render(); }
   else if (d.color) { S.color = d.color; save(); render(); }
   else if (d.hat) { S.hat = d.hat; save(); render(); }
